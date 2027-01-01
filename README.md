@@ -10,11 +10,13 @@ It reads a project safely, turns approved images plus concise copy into a 15 to 
 - Redacts common sensitive values from the planning summary
 - Blocks visible copy with emails, internal URLs or credential-like values
 - Renders landscape, vertical or square video from approved local images
-- Keeps approved images contained without cropping
-- Reserves a lower copy band so text stays clear of the image
+- Full bleed cinematic crop with slow zoom or pan
+- Crossfades, restrained grade and animated editorial typography
+- Original local ambient score when no music is supplied
+- Optional approved voiceover mixed over the score
 - Writes `launch.mp4`, `poster.jpg`, `share-copy.txt` and `plan.md`
 - Extracts one centred audit frame per scene
-- Supports approved local music only when the plan records its licence
+- Supports approved local music and voiceover only when the plan records each licence
 
 ## Safety model
 
@@ -74,8 +76,8 @@ python3 -m unittest discover -s tests -v
 
 ## Known limits
 
-- Static approved images with clean cuts
-- No generated motion, voiceover or bundled music
+- Still images with camera motion and crossfades
+- No generated video scenes or bundled third party music
 - No full security scan
 - Human frame review remains mandatory
 
