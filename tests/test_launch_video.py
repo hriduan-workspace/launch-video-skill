@@ -137,7 +137,7 @@ class PlanTests(unittest.TestCase):
 
 
 class RenderCommandTests(unittest.TestCase):
-    def test_render_uses_textfiles_contained_images_and_silent_audio(self):
+    def test_render_uses_cinematic_motion_generated_score_and_textfiles(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             image = root / "approved.png"
@@ -157,11 +157,12 @@ class RenderCommandTests(unittest.TestCase):
             self.assertTrue(Path(output).is_file())
             joined = " ".join(commands[0])
             self.assertIn("textfile=", joined)
-            self.assertIn("force_original_aspect_ratio=decrease", joined)
-            self.assertIn("anullsrc", joined)
-            self.assertIn("concat=n=5", joined)
+            self.assertIn("force_original_aspect_ratio=increase", joined)
+            self.assertIn("zoompan", joined)
+            self.assertIn("xfade=transition=fade", joined)
+            self.assertIn("generated-score.wav", joined)
+            self.assertNotIn("anullsrc", joined)
             self.assertNotIn("{index}", joined)
-            self.assertIn("text_align=center", joined)
             self.assertNotIn("http://", joined)
             self.assertNotIn("https://", joined)
 
@@ -203,3 +204,24 @@ class VerifyTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class ScoreTests(unittest.TestCase):
+    def test_generated_score_is_stereo_wav(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "score.wav"
+            render_launch.write_generated_score(str(path), 2)
+            self.assertGreater(path.stat().st_size, 300000)
+            self.assertEqual(path.read_bytes()[:4], b"RIFF")
+
+    def test_voiceover_requires_licence_note(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            image = root / "approved.png"
+            voice = root / "voice.mp3"
+            image.write_bytes(b"image")
+            voice.write_bytes(b"audio")
+            with self.assertRaisesRegex(ValueError, "voice_licence"):
+                render_launch.render(
+                    valid_plan(), [str(image)], str(root / "out"), voiceover=str(voice)
+                )
